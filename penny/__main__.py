@@ -251,6 +251,7 @@ def cmd_board(args):
         rules=Path(args.rules),
         assumptions=Path(args.assumptions),
         tailscale=args.tailscale,
+        allow_hosts=tuple(args.allow_host),
     )
 
 
@@ -505,6 +506,8 @@ def main(argv=None):
     g.add_argument("--tailscale", action="store_true", help="bind this machine's Tailscale IPv4 instead of 127.0.0.1")
     g.add_argument("--host", help="bind address (default 127.0.0.1); anything else is reachable by others and warns, as the board has no login")
     s.add_argument("--port", type=int, default=8766)
+    s.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                   help="also answer requests whose Host is NAME (a reverse proxy or container name in front); repeatable")
     s.add_argument("--todo-file", metavar="PATH", help="a Markdown file whose table rows carrying <!-- id:penny-... --> show as open to-dos (off by default)")
     s.set_defaults(fn=cmd_board)
     s = sub.add_parser("plaid", help="Plaid feed: link cards, sync transactions into data/plaid/<env>/")

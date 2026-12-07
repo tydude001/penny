@@ -3592,10 +3592,10 @@ def bind_address(host: str | None = None, tailscale: bool = False) -> tuple[str,
     return host or LOOPBACK, set()
 
 
-def serve(root: Path, host: str | None = None, port: int = 8766, todo_file: Path | None = None, rules: Path | None = None, assumptions: Path | None = None, tailscale: bool = False) -> None:
+def serve(root: Path, host: str | None = None, port: int = 8766, todo_file: Path | None = None, rules: Path | None = None, assumptions: Path | None = None, tailscale: bool = False, allow_hosts: tuple[str, ...] = ()) -> None:
     cfg = Config(root, rules or root / "rules.toml", assumptions or root / "assumptions.toml", todo_file)
     host, names = bind_address(host, tailscale)
-    srv = ThreadingHTTPServer((host, port), make_handler(cfg, names=names))
+    srv = ThreadingHTTPServer((host, port), make_handler(cfg, names=names | set(allow_hosts)))
     print(f"board on http://{host}:{port}/  → records into {cfg.rules.name} / {cfg.assumptions.name}, audit in {root / 'data' / 'board-decisions.jsonl'}", flush=True)
     try:
         srv.serve_forever()
