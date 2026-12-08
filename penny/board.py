@@ -81,6 +81,7 @@ from .worth import (
     headline_key,
     held_tier,
     net_lines,
+    perk_subject,
     rate_multiples,
     rate_text,
     tier_label,
@@ -1423,8 +1424,8 @@ def _perk_why(p: dict) -> str:
     if n_hi < 0:
         return f"{m} is a drop whatever you answer ({signed(n_lo)} to {signed(n_hi)} a year)."
     if net >= 0:
-        return f"{m} is a keep at {signed(net)} a year, counting {label} at {usd(base)}. If it is worth less than {usd(need)} a year, {m} becomes a drop."
-    return f"{m} is a drop at {signed(net)} a year. If {label} is worth {usd(need)} or more a year to you, it becomes a keep."
+        return f"{m} is a keep at {signed(net)} a year, counting {label} at {usd(base)}. If {'it' if perk_subject(label) == label else perk_subject(label)} is worth less than {usd(need)} a year, {m} becomes a drop."
+    return f"{m} is a drop at {signed(net)} a year. If {perk_subject(label)} is worth {usd(need)} or more a year to you, it becomes a keep."
 
 
 def _saved(d: Decision, extra: str = "") -> str:

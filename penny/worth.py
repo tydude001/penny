@@ -169,6 +169,11 @@ def perk_label(rules: dict, mkey: str, pkey: str) -> str:
     return fam["label"] if fam.get("membership") == mkey and "label" in fam else pkey.replace("_", " ")
 
 
+def perk_subject(label: str) -> str:
+    """A perk's name as the subject of "is worth": a plural label needs a singular one."""
+    return "the price advantage" if label.lower() == "prices" else label
+
+
 def tier_label(m: dict, tkey: str) -> str:
     return m.get("tiers", {}).get(tkey, {}).get("label") or tkey.replace("_", " ").title()
 
@@ -485,8 +490,8 @@ def verdict_line(rules: dict, assumptions: dict, v: model.Verdict) -> tuple[str,
     label = perk_label(rules, mkey, pkey)
     need = pb - base
     if base >= 0:
-        return f"keep, if {label} is worth {usd(need)}+ a year", "warn", f"Net {signed(base)} counts {label} at {usd(pb)}. At its low ({usd(pl)}) the net is {signed(base - pb + pl)}."
-    return f"drop, unless {label} is worth {usd(need)}+ a year", "warn", f"{against[0].upper()}{against[1:]}. With {label} at its high ({usd(ph)}) the net is {signed(base - pb + ph)}."
+        return f"keep, if {perk_subject(label)} is worth {usd(need)}+ a year", "warn", f"Net {signed(base)} counts {label} at {usd(pb)}. At its low ({usd(pl)}) the net is {signed(base - pb + pl)}."
+    return f"drop, unless {perk_subject(label)} is worth {usd(need)}+ a year", "warn", f"{against[0].upper()}{against[1:]}. With {label} at its high ({usd(ph)}) the net is {signed(base - pb + ph)}."
 
 
 def verdict_rows(rules: dict, assumptions: dict, spend: dict, annualize: float, verdicts: dict | None = None) -> list[VerdictRow]:
